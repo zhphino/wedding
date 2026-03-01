@@ -1,0 +1,50 @@
+const video = document.getElementById("scrollVideo");
+const texts = document.querySelectorAll(".text-block");
+
+video.pause();
+
+window.addEventListener("scroll", () => {
+
+  const scrollTop = window.scrollY;
+  const scrollHeight = document.body.scrollHeight - window.innerHeight;
+  const scrollPercent = scrollTop / scrollHeight;
+
+  // 视频跟随滚动
+  if (video.duration) {
+    video.currentTime = video.duration * scrollPercent;
+  }
+
+  // 文字动画控制
+  texts.forEach(text => {
+
+    const start = parseFloat(text.dataset.start);
+    const end = parseFloat(text.dataset.end);
+
+    if (scrollPercent >= start && scrollPercent <= end) {
+
+      const progress = (scrollPercent - start) / (end - start);
+
+      let opacity;
+
+      if (progress < 0.3) {
+        opacity = progress / 0.3;
+      } else if (progress > 0.7) {
+        opacity = (1 - progress) / 0.3;
+      } else {
+        opacity = 1;
+      }
+
+      text.style.opacity = opacity;
+
+      // 轻微上移浮现效果
+      const moveY = (1 - opacity) * 40;
+      text.style.transform =
+        `translate(-50%, calc(-50% + ${moveY}px))`;
+
+    } else {
+      text.style.opacity = 0;
+    }
+
+  });
+
+});
